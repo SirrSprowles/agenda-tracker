@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="auto" data-font="sans" data-size="md">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Agenda</title>
+<style>
+/* ---------- design tokens: default (auto) palette ---------- */
+:root{
+  --bg:#f6f7fb; --surface:#ffffff; --surface-2:#eef0f7; --text:#15171f; --muted:#5b6070;
+  --border:#d9dceb; --accent:#4451d6; --accent-soft:#e6e8fb; --on-accent:#ffffff;
+  --danger:#b3261e; --warn:#8a5300; --ok:#1d6b3f; --shadow:0 1px 2px rgba(16,20,45,.08),0 8px 24px rgba(16,20,45,.06);
+  --radius:14px;
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --scale:1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"])[data-palette="auto"]{
+    --bg:#0f1117; --surface:#171a22; --surface-2:#1f232e; --text:#eceef5; --muted:#a2a8bd;
+    --border:#2c3140; --accent:#8b97ff; --accent-soft:#232842; --on-accent:#10121a;
+    --danger:#ff9a90; --warn:#ffc06b; --ok:#7fe0a5; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+  }
+}
+:root[data-theme="dark"][data-palette="auto"]{
+  --bg:#0f1117; --surface:#171a22; --surface-2:#1f232e; --text:#eceef5; --muted:#a2a8bd;
+  --border:#2c3140; --accent:#8b97ff; --accent-soft:#232842; --on-accent:#10121a;
+  --danger:#ff9a90; --warn:#ffc06b; --ok:#7fe0a5; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.35);
+}
+
+/* ---------- selectable palettes (all contrast-checked) ---------- */
+:root[data-palette="daylight"]{
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#f2f4f9; --text:#111318; --muted:#565b6b;
+  --border:#dfe3ee; --accent:#1f5fd6; --accent-soft:#e3ecfd; --on-accent:#ffffff;
+  --danger:#a8201a; --warn:#7a4b00; --ok:#15603a; --shadow:0 1px 2px rgba(20,30,60,.07),0 8px 20px rgba(20,30,60,.05);
+}
+:root[data-palette="midnight"]{
+  --bg:#0b0e14; --surface:#141922; --surface-2:#1c222d; --text:#e9eef7; --muted:#9fb0c6;
+  --border:#28313f; --accent:#5ed3e0; --accent-soft:#12303a; --on-accent:#06131a;
+  --danger:#ff9e94; --warn:#ffc978; --ok:#7ce0ad; --shadow:0 1px 2px rgba(0,0,0,.5),0 12px 30px rgba(0,0,0,.45);
+}
+:root[data-palette="sunset"]{
+  --bg:#fff6ef; --surface:#fffdfb; --surface-2:#ffeadd; --text:#2b1b12; --muted:#6c5346;
+  --border:#f2d5c2; --accent:#c04a12; --accent-soft:#ffe3d3; --on-accent:#fffaf7;
+  --danger:#9d1f14; --warn:#7d4c00; --ok:#1f6242; --shadow:0 1px 2px rgba(90,50,20,.09),0 10px 24px rgba(90,50,20,.07);
+}
+:root[data-palette="forest"]{
+  --bg:#f2f7f2; --surface:#ffffff; --surface-2:#e4efe4; --text:#13221a; --muted:#4d6154;
+  --border:#cfe0d2; --accent:#1f6d43; --accent-soft:#dcefe2; --on-accent:#ffffff;
+  --danger:#a3241b; --warn:#7a4e00; --ok:#1f6d43; --shadow:0 1px 2px rgba(20,50,30,.08),0 10px 24px rgba(20,50,30,.06);
+}
+:root[data-palette="lavender"]{
+  --bg:#f7f4fd; --surface:#ffffff; --surface-2:#efe9fb; --text:#1d1630; --muted:#5b5175;
+  --border:#ded4f2; --accent:#6a3fc0; --accent-soft:#ece3fd; --on-accent:#ffffff;
+  --danger:#a51f45; --warn:#7a4b00; --ok:#1d6046; --shadow:0 1px 2px rgba(50,30,90,.08),0 10px 24px rgba(50,30,90,.06);
+}
+:root[data-palette="contrast"]{
+  --bg:#ffffff; --surface:#ffffff; --surface-2:#f0f0f0; --text:#000000; --muted:#333333;
+  --border:#000000; --accent:#000000; --accent-soft:#e8e8e8; --on-accent:#ffffff;
+  --danger:#8b0000; --warn:#5a3b00; --ok:#004d26; --shadow:none; --radius:6px;
+}
+
+/* ---------- font + size options ---------- */
+:root[data-font="sans"]{ --font-body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+:root[data-font="serif"]{ --font-body:Georgia,"Iowan Old Style","Times New Roman",Times,serif; }
+:root[data-font="rounded"]{ --font-body:"Trebuchet MS","Avenir Next",Verdana,system-ui,sans-serif; }
+:root[data-font="mono"]{ --font-body:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Courier New",monospace; }
+:root[data-size="sm"]{ --scale:.92; }
+:root[data-size="md"]{ --scale:1; }
+:root[data-size="lg"]{ --scale:1.14; }
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body);
+  font-size:calc(16px * var(--scale)); line-height:1.55;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 72px}
+h1,h2,h3{line-height:1.25;margin:0}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--accent);color:var(--on-accent);
+  display:grid;place-items:center;font-weight:700;font-size:1rem;flex:none}
+.brand h1{font-size:1.32rem;letter-spacing:-.01em}
+.tagline{color:var(--muted);font-size:.86rem;margin-top:2px}
+
+nav.tabs{display:flex;gap:6px;background:var(--surface-2);padding:5px;border-radius:999px;border:1px solid var(--border);
+  margin:16px 0;overflow-x:auto}
+nav.tabs button{flex:1 1 auto;white-space:nowrap;border:0;background:transparent;color:var(--muted);
+  padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600;font-size:.94rem}
+nav.tabs button[aria-selected="true"]{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:16px}
+section[hidden]{display:none}
+
+/* forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field.full{grid-column:1 / -1}
+label{font-size:.82rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+input[type=text],input[type=date],input[type=time],select,textarea{
+  width:100%;padding:10px 11px;border:1px solid var(--border);border-radius:10px;
+  background:var(--surface-2);color:var(--text);min-width:0}
+textarea{resize:vertical;min-height:78px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+.hint{font-size:.78rem;color:var(--muted)}
+
+.btn{border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+  padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:.9rem}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.btn.ghost{background:transparent}
+.btn.tiny{padding:5px 9px;font-size:.8rem;border-radius:8px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:18px 0 10px}
+.toolbar .spacer{flex:1}
+.chip{border:1px solid var(--border);background:transparent;color:var(--muted);
+  padding:6px 12px;border-radius:999px;cursor:pointer;font-size:.84rem;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--accent-soft);color:var(--text);border-color:var(--accent)}
+.search{min-width:180px;flex:1}
+
+/* items */
+ul.list{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+li.item{background:var(--surface);border:1px solid var(--border);border-left:5px solid var(--accent);
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:13px 14px;display:flex;gap:12px;align-items:flex-start}
+li.item.done{opacity:.62;border-left-color:var(--ok)}
+li.item.overdue{border-left-color:var(--danger)}
+li.item.soon{border-left-color:var(--warn)}
+.check{margin-top:3px;width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.item-body{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:1.02rem;word-wrap:break-word}
+li.item.done .item-title{text-decoration:line-through}
+.item-desc{margin-top:5px;color:var(--text);white-space:pre-wrap;word-wrap:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;align-items:center}
+.tag{font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.tag.due{background:var(--accent-soft);color:var(--text);border-color:var(--accent)}
+.tag.overdue{color:var(--danger);border-color:var(--danger);background:transparent}
+.tag.soon{color:var(--warn);border-color:var(--warn);background:transparent}
+.tag.done{color:var(--ok);border-color:var(--ok);background:transparent}
+
+.empty{text-align:center;color:var(--muted);padding:34px 16px;border:1px dashed var(--border);
+  border-radius:var(--radius);margin-top:14px}
+
+/* design tab */
+.opt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.swatch{border:2px solid var(--border);border-radius:12px;padding:10px;cursor:pointer;text-align:left;
+  display:flex;flex-direction:column;gap:8px;background:var(--surface)}
+.swatch[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.swatch .name{font-weight:700;font-size:.88rem}
+.dots{display:flex;gap:5px}
+.dot{width:20px;height:20px;border-radius:50%;border:1px solid rgba(128,128,128,.35)}
+.sample{border:1px solid var(--border);border-radius:10px;padding:10px;font-size:.85rem}
+.group{margin-top:22px}
+.group h3{font-size:.95rem;margin-bottom:2px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px;text-align:center}
+.stat b{display:block;font-size:1.3rem}
+.stat span{font-size:.74rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+.status{font-size:.78rem;color:var(--muted);margin-top:18px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:620px){
+  .form-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">SA</div>
+      <div>
+        <h1>Study Agenda</h1>
+        <div class="tagline">Assignments and notes, always ready.</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button role="tab" id="tab-assign" aria-controls="panel-assign" aria-selected="true">Assignments</button>
+    <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="false">Notes</button>
+    <button role="tab" id="tab-design" aria-controls="panel-design" aria-selected="false">Design</button>
+  </nav>
+
+  <!-- ============ ASSIGNMENTS ============ -->
+  <section id="panel-assign" role="tabpanel" aria-labelledby="tab-assign">
+    <div class="card pad">
+      <h2 id="a-form-title" style="font-size:1.02rem;margin-bottom:12px">Add an assignment</h2>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="a-title">Title <span aria-hidden="true">*</span></label>
+          <input type="text" id="a-title" placeholder="Chapter 7 problem set" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="a-class">Class</label>
+          <input type="text" id="a-class" placeholder="Biology 101" maxlength="60" list="class-list">
+          <datalist id="class-list"></datalist>
+        </div>
+        <div class="field">
+          <label for="a-date">Due date <span aria-hidden="true">*</span></label>
+          <input type="date" id="a-date">
+        </div>
+        <div class="field">
+          <label for="a-time">Due time (optional)</label>
+          <input type="time" id="a-time">
+        </div>
+        <div class="field">
+          <label for="a-priority">Priority</label>
+          <select id="a-priority">
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="a-desc">Description</label>
+          <textarea id="a-desc" placeholder="Problems 1-20, show all work. Turn in on paper."></textarea>
+        </div>
+        <div class="field full row-actions">
+          <button class="btn primary" id="a-save">Add assignment</button>
+          <button class="btn ghost" id="a-cancel" hidden>Cancel edit</button>
+          <span class="hint" id="a-error" role="alert"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar" role="group" aria-label="Filter assignments">
+      <button class="chip" data-filter="all" aria-pressed="true">All</button>
+      <button class="chip" data-filter="open" aria-pressed="false">To do</button>
+      <button class="chip" data-filter="overdue" aria-pressed="false">Overdue</button>
+      <button class="chip" data-filter="week" aria-pressed="false">Next 7 days</button>
+      <button class="chip" data-filter="done" aria-pressed="false">Done</button>
+      <span class="spacer"></span>
+      <input type="text" class="search" id="a-search" placeholder="Search assignments..." aria-label="Search assignments">
+    </div>
+
+    <ul class="list" id="a-list"></ul>
+    <div class="empty" id="a-empty" hidden>Nothing here yet. Add your first assignment above.</div>
+  </section>
+
+  <!-- ============ NOTES ============ -->
+  <section id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" hidden>
+    <div class="card pad">
+      <h2 id="n-form-title" style="font-size:1.02rem;margin-bottom:12px">Add a note</h2>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="n-title">Title <span aria-hidden="true">*</span></label>
+          <input type="text" id="n-title" placeholder="Cell division - lecture notes" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="n-class">Class</label>
+          <input type="text" id="n-class" placeholder="Biology 101" maxlength="60" list="class-list">
+        </div>
+        <div class="field">
+          <label for="n-link">Attach to assignment</label>
+          <select id="n-link"><option value="">None</option></select>
+        </div>
+        <div class="field full">
+          <label for="n-body">Note</label>
+          <textarea id="n-body" placeholder="Mitosis: prophase, metaphase, anaphase, telophase. Quiz Friday covers slides 10-24." style="min-height:130px"></textarea>
+        </div>
+        <div class="field full row-actions">
+          <button class="btn primary" id="n-save">Save note</button>
+          <button class="btn ghost" id="n-cancel" hidden>Cancel edit</button>
+          <span class="hint" id="n-error" role="alert"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search" id="n-search" placeholder="Search notes..." aria-label="Search notes">
+    </div>
+
+    <ul class="list" id="n-list"></ul>
+    <div class="empty" id="n-empty" hidden>No notes yet. Anything you save here sticks around.</div>
+  </section>
+
+  <!-- ============ DESIGN ============ -->
+  <section id="panel-design" role="tabpanel" aria-labelledby="tab-design" hidden>
+    <div class="card pad">
+      <h2 style="font-size:1.02rem">Make it yours</h2>
+      <p class="hint" style="margin-top:4px">Every combination below is checked for readable text contrast, so your agenda stays legible whichever look you pick.</p>
+
+      <div class="group">
+        <h3>Color theme</h3>
+        <div class="opt-grid" id="palette-opts"></div>
+      </div>
+
+      <div class="group">
+        <h3>Typeface</h3>
+        <div class="opt-grid" id="font-opts"></div>
+      </div>
+
+      <div class="group">
+        <h3>Text size</h3>
+        <div class="row-actions" id="size-opts" style="margin-top:10px"></div>
+      </div>
+
+      <div class="group">
+        <h3>Preview</h3>
+        <div class="sample" style="margin-top:10px">
+          <div class="item-title">Lab report draft</div>
+          <div class="item-desc">Intro, methods, and one figure. Peer review in class.</div>
+          <div class="meta"><span class="tag due">Due Friday</span><span class="tag">Biology 101</span></div>
+        </div>
+      </div>
+
+      <div class="group row-actions">
+        <button class="btn" id="reset-design">Reset to default look</button>
+        <button class="btn" id="export">Export my data</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="status" id="status">Loading your agenda...</p>
+  <div class="sr" id="live" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= state ================= */
+  var LS_KEY = "study-agenda-v1";
+  var state = { assignments:{}, notes:{}, prefs:{ palette:"auto", font:"sans", size:"md" } };
+  var db = null, dbReady = false;
+  var ui = { tab:"assign", filter:"all", aSearch:"", nSearch:"", editA:null, editN:null };
+
+  var PALETTES = [
+    {id:"auto",     name:"Automatic",     dots:["#f6f7fb","#4451d6","#15171f"]},
+    {id:"daylight", name:"Daylight",      dots:["#ffffff","#1f5fd6","#111318"]},
+    {id:"midnight", name:"Midnight",      dots:["#0b0e14","#5ed3e0","#e9eef7"]},
+    {id:"sunset",   name:"Sunset",        dots:["#fff6ef","#c04a12","#2b1b12"]},
+    {id:"forest",   name:"Forest",        dots:["#f2f7f2","#1f6d43","#13221a"]},
+    {id:"lavender", name:"Lavender",      dots:["#f7f4fd","#6a3fc0","#1d1630"]},
+    {id:"contrast", name:"High contrast", dots:["#ffffff","#000000","#000000"]}
+  ];
+  var FONTS = [
+    {id:"sans",    name:"Sans",    css:"system-ui,-apple-system,'Segoe UI',Roboto,sans-serif"},
+    {id:"serif",   name:"Serif",   css:"Georgia,'Times New Roman',serif"},
+    {id:"rounded", name:"Rounded", css:"'Trebuchet MS','Avenir Next',Verdana,sans-serif"},
+    {id:"mono",    name:"Mono",    css:"ui-monospace,Menlo,Consolas,monospace"}
+  ];
+  var SIZES = [{id:"sm",name:"Small"},{id:"md",name:"Normal"},{id:"lg",name:"Large"}];
+
+  var $ = function(id){ return document.getElementById(id); };
+  function uid(){ return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,8); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function say(msg){ $("live").textContent = msg; }
+
+  /* ================= storage ================= */
+  function saveLocal(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function loadLocal(){
+    try{
+      var raw = localStorage.getItem(LS_KEY);
+      if(!raw) return;
+      var d = JSON.parse(raw);
+      if(d && typeof d === "object"){
+        state.assignments = d.assignments || {};
+        state.notes = d.notes || {};
+        if(d.prefs) state.prefs = Object.assign(state.prefs, d.prefs);
+      }
+    }catch(e){}
+  }
+  function putDoc(path, body){
+    saveLocal();
+    if(!db) return;
+    db.doc(path).set(body).catch(function(){ /* keep local copy */ });
+  }
+  function delDoc(path){
+    saveLocal();
+    if(!db) return;
+    db.doc(path).delete().catch(function(){});
+  }
+
+  async function initDb(){
+    if(!(window.claude && typeof window.claude.use === "function")) return;
+    try{ db = await window.claude.use("db"); }catch(e){ db = null; }
+    if(!db) return;
+    dbReady = true;
+    setStatus();
+
+    var seeded = false;
+    function seedFrom(kind){
+      var local = state[kind];
+      Object.keys(local).forEach(function(id){
+        db.doc(kind + "/" + id).set(local[id]).catch(function(){});
+      });
+    }
+
+    ["assignments","notes"].forEach(function(kind){
+      var first = true;
+      db.collection(kind).onSnapshot(function(snap){
+        if(first){
+          first = false;
+          if(snap.empty && Object.keys(state[kind]).length){ seeded = true; seedFrom(kind); return; }
+        }
+        var next = {};
+        snap.docs.forEach(function(d){ var v = d.data(); if(v) { v.id = d.id; next[d.id] = v; } });
+        state[kind] = next;
+        saveLocal();
+        renderAll();
+      }, function(){ /* fall back to local silently */ });
+    });
+
+    db.doc("settings/prefs").onSnapshot(function(snap){
+      if(snap.exists){
+        var p = snap.data() || {};
+        state.prefs = Object.assign(state.prefs, {
+          palette: p.palette || state.prefs.palette,
+          font: p.font || state.prefs.font,
+          size: p.size || state.prefs.size
+        });
+        saveLocal(); applyPrefs(); renderDesign();
+      } else if (seeded === false) {
+        db.doc("settings/prefs").set(state.prefs).catch(function(){});
+      }
+    }, function(){});
+  }
+
+  function setStatus(){
+    $("status").textContent = dbReady
+      ? "Saved to your account — your agenda is here every time you open this page."
+      : "Saved on this device.";
+  }
+
+  /* ================= dates ================= */
+  function startOfToday(){ var d = new Date(); d.setHours(0,0,0,0); return d; }
+  function dueDate(a){
+    if(!a.date) return null;
+    var p = a.date.split("-");
+    var d = new Date(+p[0], +p[1]-1, +p[2]);
+    if(a.time){ var t = a.time.split(":"); d.setHours(+t[0], +t[1], 0, 0); }
+    else d.setHours(23,59,0,0);
+    return d;
+  }
+  function daysUntil(a){
+    var d = dueDate(a); if(!d) return null;
+    var day = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.round((day - startOfToday()) / 86400000);
+  }
+  function dueLabel(a){
+    var n = daysUntil(a); if(n === null) return "No due date";
+    var d = dueDate(a);
+    var pretty = d.toLocaleDateString(undefined,{month:"short", day:"numeric"});
+    var clock = a.time ? " at " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"}) : "";
+    if(n === 0) return "Due today" + clock;
+    if(n === 1) return "Due tomorrow" + clock;
+    if(n === -1) return "1 day late (" + pretty + ")";
+    if(n < 0) return Math.abs(n) + " days late (" + pretty + ")";
+    if(n <= 7) return "Due in " + n + " days — " + pretty + clock;
+    return "Due " + d.toLocaleDateString(undefined,{month:"short", day:"numeric", year:"numeric"}) + clock;
+  }
+  function statusOf(a){
+    if(a.done) return "done";
+    var n = daysUntil(a);
+    if(n === null) return "none";
+    if(n < 0) return "overdue";
+    if(n <= 2) return "soon";
+    return "open";
+  }
+
+  /* ================= assignments ================= */
+  function assignmentList(){
+    var arr = Object.keys(state.assignments).map(function(k){ return state.assignments[k]; });
+    var q = ui.aSearch.toLowerCase();
+    if(q) arr = arr.filter(function(a){
+      return (a.title+" "+(a.cls||"")+" "+(a.desc||"")).toLowerCase().indexOf(q) > -1; });
+    arr = arr.filter(function(a){
+      var n = daysUntil(a);
+      switch(ui.filter){
+        case "open": return !a.done;
+        case "done": return !!a.done;
+        case "overdue": return !a.done && n !== null && n < 0;
+        case "week": return !a.done && n !== null && n >= 0 && n <= 7;
+        default: return true;
+      }
+    });
+    arr.sort(function(x,y){
+      if(!!x.done !== !!y.done) return x.done ? 1 : -1;
+      var dx = dueDate(x), dy = dueDate(y);
+      if(dx && dy && +dx !== +dy) return dx - dy;
+      if(dx && !dy) return -1;
+      if(!dx && dy) return 1;
+      return (x.createdAt||0) - (y.createdAt||0);
+    });
+    return arr;
+  }
+
+  function renderAssignments(){
+    var list = $("a-list"), arr = assignmentList();
+    list.innerHTML = arr.map(function(a){
+      var st = statusOf(a);
+      var cls = "item" + (a.done ? " done" : st === "overdue" ? " overdue" : st === "soon" ? " soon" : "");
+      var tagCls = a.done ? "done" : st === "overdue" ? "overdue" : st === "soon" ? "soon" : "due";
+      return '<li class="'+cls+'" data-id="'+a.id+'">'
+        + '<input type="checkbox" class="check" '+(a.done?"checked":"")+' data-act="toggle" aria-label="Mark '+esc(a.title)+' complete">'
+        + '<div class="item-body">'
+          + '<div class="item-title">'+esc(a.title)+'</div>'
+          + (a.desc ? '<div class="item-desc">'+esc(a.desc)+'</div>' : '')
+          + '<div class="meta">'
+            + '<span class="tag '+tagCls+'">'+esc(a.done ? "Completed" : dueLabel(a))+'</span>'
+            + (a.cls ? '<span class="tag">'+esc(a.cls)+'</span>' : '')
+            + (a.priority === "high" ? '<span class="tag soon">High priority</span>' : '')
+            + (a.priority === "low" ? '<span class="tag">Low priority</span>' : '')
+            + (noteCount(a.id) ? '<span class="tag">'+noteCount(a.id)+' note'+(noteCount(a.id)>1?'s':'')+'</span>' : '')
+          + '</div>'
+          + '<div class="row-actions" style="margin-top:10px">'
+            + '<button class="btn tiny" data-act="edit">Edit</button>'
+            + '<button class="btn tiny" data-act="delete">Delete</button>'
+          + '</div>'
+        + '</div></li>';
+    }).join("");
+    $("a-empty").hidden = arr.length > 0;
+    $("a-empty").textContent = Object.keys(state.assignments).length
+      ? "No assignments match this filter."
+      : "Nothing here yet. Add your first assignment above.";
+  }
+
+  function readAssignmentForm(){
+    return {
+      title: $("a-title").value.trim(),
+      cls: $("a-class").value.trim(),
+      date: $("a-date").value,
+      time: $("a-time").value,
+      priority: $("a-priority").value,
+      desc: $("a-desc").value.trim()
+    };
+  }
+  function clearAssignmentForm(){
+    ["a-title","a-class","a-date","a-time","a-desc"].forEach(function(i){ $(i).value = ""; });
+    $("a-priority").value = "normal";
+    $("a-error").textContent = "";
+    ui.editA = null;
+    $("a-save").textContent = "Add assignment";
+    $("a-cancel").hidden = true;
+    $("a-form-title").textContent = "Add an assignment";
+  }
+  function saveAssignment(){
+    var f = readAssignmentForm();
+    if(!f.title){ $("a-error").textContent = "Give the assignment a title."; $("a-title").focus(); return; }
+    if(!f.date){ $("a-error").textContent = "Pick a due date."; $("a-date").focus(); return; }
+    var a;
+    if(ui.editA && state.assignments[ui.editA]){
+      a = state.assignments[ui.editA];
+      Object.assign(a, f);
+    } else {
+      a = Object.assign({ id: uid(), done:false, createdAt: Date.now() }, f);
+      state.assignments[a.id] = a;
+    }
+    putDoc("assignments/" + a.id, a);
+    say("Assignment saved.");
+    clearAssignmentForm();
+    renderAll();
+  }
+
+  function editAssignment(id){
+    var a = state.assignments[id]; if(!a) return;
+    ui.editA = id;
+    $("a-title").value = a.title || "";
+    $("a-class").value = a.cls || "";
+    $("a-date").value = a.date || "";
+    $("a-time").value = a.time || "";
+    $("a-priority").value = a.priority || "normal";
+    $("a-desc").value = a.desc || "";
+    $("a-save").textContent = "Save changes";
+    $("a-cancel").hidden = false;
+    $("a-form-title").textContent = "Edit assignment";
+    window.scrollTo({top:0, behavior:"smooth"});
+    $("a-title").focus();
+  }
+
+  /* ================= notes ================= */
+  function noteCount(assignmentId){
+    return Object.keys(state.notes).filter(function(k){
+      return state.notes[k].linkedTo === assignmentId; }).length;
+  }
+  function noteList(){
+    var arr = Object.keys(state.notes).map(function(k){ return state.notes[k]; });
+    var q = ui.nSearch.toLowerCase();
+    if(q) arr = arr.filter(function(n){
+      return (n.title+" "+(n.cls||"")+" "+(n.body||"")).toLowerCase().indexOf(q) > -1; });
+    arr.sort(function(a,b){ return (b.updatedAt||0) - (a.updatedAt||0); });
+    return arr;
+  }
+  function renderNotes(){
+    var arr = noteList();
+    $("n-list").innerHTML = arr.map(function(n){
+      var linked = n.linkedTo && state.assignments[n.linkedTo];
+      var when = n.updatedAt ? new Date(n.updatedAt).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}) : "";
+      return '<li class="item" data-id="'+n.id+'"><div class="item-body">'
+        + '<div class="item-title">'+esc(n.title)+'</div>'
+        + (n.body ? '<div class="item-desc">'+esc(n.body)+'</div>' : '')
+        + '<div class="meta">'
+          + (n.cls ? '<span class="tag">'+esc(n.cls)+'</span>' : '')
+          + (linked ? '<span class="tag due">For: '+esc(linked.title)+'</span>' : '')
+          + (when ? '<span class="tag">Saved '+esc(when)+'</span>' : '')
+        + '</div>'
+        + '<div class="row-actions" style="margin-top:10px">'
+          + '<button class="btn tiny" data-act="edit">Edit</button>'
+          + '<button class="btn tiny" data-act="delete">Delete</button>'
+        + '</div></div></li>';
+    }).join("");
+    $("n-empty").hidden = arr.length > 0;
+    $("n-empty").textContent = Object.keys(state.notes).length
+      ? "No notes match that search."
+      : "No notes yet. Anything you save here sticks around.";
+  }
+  function clearNoteForm(){
+    ["n-title","n-class","n-body"].forEach(function(i){ $(i).value = ""; });
+    $("n-link").value = "";
+    $("n-error").textContent = "";
+    ui.editN = null;
+    $("n-save").textContent = "Save note";
+    $("n-cancel").hidden = true;
+    $("n-form-title").textContent = "Add a note";
+  }
+  function saveNote(){
+    var title = $("n-title").value.trim();
+    if(!title){ $("n-error").textContent = "Give the note a title."; $("n-title").focus(); return; }
+    var data = {
+      title: title,
+      cls: $("n-class").value.trim(),
+      linkedTo: $("n-link").value,
+      body: $("n-body").value.trim(),
+      updatedAt: Date.now()
+    };
+    var n;
+    if(ui.editN && state.notes[ui.editN]){ n = state.notes[ui.editN]; Object.assign(n, data); }
+    else { n = Object.assign({ id: uid(), createdAt: Date.now() }, data); state.notes[n.id] = n; }
+    putDoc("notes/" + n.id, n);
+    say("Note saved.");
+    clearNoteForm();
+    renderAll();
+  }
+  function editNote(id){
+    var n = state.notes[id]; if(!n) return;
+    ui.editN = id;
+    $("n-title").value = n.title || "";
+    $("n-class").value = n.cls || "";
+    $("n-body").value = n.body || "";
+    refreshNoteLinks();
+    $("n-link").value = n.linkedTo || "";
+    $("n-save").textContent = "Save changes";
+    $("n-cancel").hidden = false;
+    $("n-form-title").textContent = "Edit note";
+    window.scrollTo({top:0, behavior:"smooth"});
+    $("n-title").focus();
+  }
+  function refreshNoteLinks(){
+    var sel = $("n-link"), keep = sel.value;
+    var opts = ['<option value="">None</option>'];
+    Object.keys(state.assignments).map(function(k){ return state.assignments[k]; })
+      .sort(function(a,b){ return (dueDate(a)||0) - (dueDate(b)||0); })
+      .forEach(function(a){ opts.push('<option value="'+a.id+'">'+esc(a.title)+'</option>'); });
+    sel.innerHTML = opts.join("");
+    sel.value = keep;
+  }
+
+  /* ================= design ================= */
+  function applyPrefs(){
+    var r = document.documentElement;
+    r.setAttribute("data-palette", state.prefs.palette);
+    r.setAttribute("data-font", state.prefs.font);
+    r.setAttribute("data-size", state.prefs.size);
+  }
+  function setPref(key, val){
+    state.prefs[key] = val;
+    applyPrefs();
+    saveLocal();
+    if(db) db.doc("settings/prefs").set(state.prefs).catch(function(){});
+    renderDesign();
+    say("Look updated.");
+  }
+  function renderDesign(){
+    $("palette-opts").innerHTML = PALETTES.map(function(p){
+      return '<button class="swatch" data-pref="palette" data-val="'+p.id+'" aria-pressed="'
+        + (state.prefs.palette === p.id) + '"><span class="name">'+p.name+'</span><span class="dots">'
+        + p.dots.map(function(c){ return '<span class="dot" style="background:'+c+'"></span>'; }).join("")
+        + '</span></button>';
+    }).join("");
+    $("font-opts").innerHTML = FONTS.map(function(f){
+      return '<button class="swatch" data-pref="font" data-val="'+f.id+'" aria-pressed="'
+        + (state.prefs.font === f.id) + '"><span class="name">'+f.name+'</span>'
+        + '<span style="font-family:'+f.css+';font-size:.9rem">Due Friday, 9 AM</span></button>';
+    }).join("");
+    $("size-opts").innerHTML = SIZES.map(function(s){
+      return '<button class="chip" data-pref="size" data-val="'+s.id+'" aria-pressed="'
+        + (state.prefs.size === s.id) + '">'+s.name+'</button>';
+    }).join("");
+  }
+
+  /* ================= stats + render ================= */
+  function renderStats(){
+    var all = Object.keys(state.assignments).map(function(k){ return state.assignments[k]; });
+    var open = all.filter(function(a){ return !a.done; });
+    var overdue = open.filter(function(a){ var n = daysUntil(a); return n !== null && n < 0; });
+    var week = open.filter(function(a){ var n = daysUntil(a); return n !== null && n >= 0 && n <= 7; });
+    $("stats").innerHTML =
+      '<div class="stat"><b>'+open.length+'</b><span>To do</span></div>'
+      + '<div class="stat"><b>'+week.length+'</b><span>This week</span></div>'
+      + '<div class="stat"><b>'+overdue.length+'</b><span>Overdue</span></div>'
+      + '<div class="stat"><b>'+Object.keys(state.notes).length+'</b><span>Notes</span></div>';
+  }
+  function renderClassList(){
+    var classes = {};
+    Object.keys(state.assignments).forEach(function(k){ if(state.assignments[k].cls) classes[state.assignments[k].cls] = 1; });
+    Object.keys(state.notes).forEach(function(k){ if(state.notes[k].cls) classes[state.notes[k].cls] = 1; });
+    $("class-list").innerHTML = Object.keys(classes).map(function(c){ return '<option value="'+esc(c)+'">'; }).join("");
+  }
+  function renderAll(){
+    renderStats(); renderAssignments(); renderNotes(); refreshNoteLinks(); renderClassList();
+  }
+
+  /* ================= events ================= */
+  function showTab(name){
+    ui.tab = name;
+    [["assign","panel-assign","tab-assign"],["notes","panel-notes","tab-notes"],["design","panel-design","tab-design"]]
+      .forEach(function(t){
+        var on = t[0] === name;
+        $(t[1]).hidden = !on;
+        $(t[2]).setAttribute("aria-selected", String(on));
+      });
+  }
+  $("tab-assign").onclick = function(){ showTab("assign"); };
+  $("tab-notes").onclick  = function(){ showTab("notes"); };
+  $("tab-design").onclick = function(){ showTab("design"); };
+
+  $("a-save").onclick = saveAssignment;
+  $("a-cancel").onclick = function(){ clearAssignmentForm(); };
+  $("n-save").onclick = saveNote;
+  $("n-cancel").onclick = function(){ clearNoteForm(); };
+
+  $("a-title").addEventListener("keydown", function(e){ if(e.key === "Enter") saveAssignment(); });
+  $("n-title").addEventListener("keydown", function(e){ if(e.key === "Enter") $("n-body").focus(); });
+
+  $("a-search").addEventListener("input", function(e){ ui.aSearch = e.target.value; renderAssignments(); });
+  $("n-search").addEventListener("input", function(e){ ui.nSearch = e.target.value; renderNotes(); });
+
+  document.querySelector(".toolbar").addEventListener("click", function(e){
+    var b = e.target.closest("[data-filter]"); if(!b) return;
+    ui.filter = b.dataset.filter;
+    document.querySelectorAll("[data-filter]").forEach(function(x){
+      x.setAttribute("aria-pressed", String(x === b)); });
+    renderAssignments();
+  });
+
+  $("a-list").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-act]"); if(!btn) return;
+    var id = e.target.closest("li.item").dataset.id;
+    var a = state.assignments[id]; if(!a) return;
+    var act = btn.dataset.act;
+    if(act === "toggle"){ a.done = !a.done; putDoc("assignments/"+id, a); renderAll(); say(a.done ? "Marked complete." : "Marked as to do."); }
+    else if(act === "edit"){ editAssignment(id); }
+    else if(act === "delete"){
+      if(!confirm("Delete \"" + a.title + "\"?")) return;
+      delete state.assignments[id];
+      delDoc("assignments/" + id);
+      if(ui.editA === id) clearAssignmentForm();
+      renderAll(); say("Assignment deleted.");
+    }
+  });
+
+  $("n-list").addEventListener("click", function(e){
+    var btn = e.target.closest("[data-act]"); if(!btn) return;
+    var id = e.target.closest("li.item").dataset.id;
+    var n = state.notes[id]; if(!n) return;
+    if(btn.dataset.act === "edit") editNote(id);
+    else if(btn.dataset.act === "delete"){
+      if(!confirm("Delete note \"" + n.title + "\"?")) return;
+      delete state.notes[id];
+      delDoc("notes/" + id);
+      if(ui.editN === id) clearNoteForm();
+      renderAll(); say("Note deleted.");
+    }
+  });
+
+  $("panel-design").addEventListener("click", function(e){
+    var b = e.target.closest("[data-pref]"); if(!b) return;
+    setPref(b.dataset.pref, b.dataset.val);
+  });
+  $("reset-design").onclick = function(){
+    state.prefs = { palette:"auto", font:"sans", size:"md" };
+    applyPrefs(); saveLocal(); renderDesign();
+    if(db) db.doc("settings/prefs").set(state.prefs).catch(function(){});
+  };
+  $("export").onclick = async function(){
+    var text = JSON.stringify({assignments:state.assignments, notes:state.notes}, null, 2);
+    var saved = false;
+    try{
+      if(window.claude && window.claude.use){
+        var dl = await window.claude.use("downloads");
+        if(dl){ await dl.save({ filename:"study-agenda.json", data:text }); saved = true; }
+      }
+    }catch(e){}
+    if(!saved){
+      try{ await navigator.clipboard.writeText(text); alert("Your agenda data was copied to the clipboard."); }
+      catch(e2){ alert("Could not export automatically. Your data is stored in this browser."); }
+    }
+  };
+
+  /* ================= boot ================= */
+  loadLocal();
+  applyPrefs();
+  renderDesign();
+  renderAll();
+  setStatus();
+  $("a-date").value = new Date().toISOString().slice(0,10);
+  initDb();
+})();
+</script>
+</body>
+</html>
